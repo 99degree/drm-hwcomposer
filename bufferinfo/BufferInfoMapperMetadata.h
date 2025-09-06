@@ -24,6 +24,10 @@ class BufferInfoMapperMetadata : public BufferInfoGetter {
  public:
   using BufferInfoGetter::BufferInfoGetter;
 
+  int ImportHandle(buffer_handle_t raw, buffer_handle_t* imported) override;
+
+  void FreeHandle(buffer_handle_t handle) override;
+
   auto GetBoInfo(buffer_handle_t handle) -> std::optional<BufferInfo> override;
 
   static int GetFds(buffer_handle_t handle, BufferInfo *bo);

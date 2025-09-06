@@ -1,0 +1,10 @@
+--- hwc2_device/meson.build
++++ hwc2_device/meson.build
+@@ -14,6 +14,7 @@ shared_library(
+     dependencies : deps,
+     install : true,
+     link_whole: drmhwc_common,
++    link_args: ['-Wl,--unresolved-symbols=ignore-in-shared-libs', '-lui'],
+     install_dir : get_option('libdir') / 'hw',
+     include_directories: inc_include,
+ )

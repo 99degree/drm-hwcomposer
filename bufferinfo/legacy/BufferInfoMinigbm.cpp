@@ -43,6 +43,22 @@ struct cros_gralloc0_buffer_info {
   int stride[4];
 };
 
+int ImportHandle(buffer_handle_t raw, buffer_handle_t* imported) {
+    if (!gralloc_ || !raw || !imported) return -EINVAL;
+    int err = gralloc_->registerBuffer(gralloc_, raw);
+    if (err != 0) {
+        ALOGE("gralloc0 registerBuffer failed: %d", err);
+        return err;
+    }
+    *imported = raw; // In gralloc0, the handle itself is valid after registerBuffer
+    return 0;
+}
+
+void FreeHandle(buffer_handle_t handle) {
+    if (!gralloc_ || !handle) return;
+    gralloc_->unregisterBuffer(g_gralloc_, handle);
+}
+
 auto BufferInfoMinigbm::GetBoInfo(buffer_handle_t handle)
     -> std::optional<BufferInfo> {
   if (handle == nullptr) {

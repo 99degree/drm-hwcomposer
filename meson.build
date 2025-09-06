@@ -4,10 +4,88 @@ project(
     version : '3',
     license : 'APACHE-2.0',
     meson_version : '>= 0.56',
-    default_options : ['buildtype=debugoptimized', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++17', 'cpp_rtti=false']
+    default_options : ['buildtype=debugoptimized', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++20', 'cpp_rtti=false']
+)
+
+ndk_root = '/usr/android-ndk-r27d'
+
+# Extended include paths for Android VNDK v34
+# Each path below has a comment describing what headers it provides
+inc_extra_v34 = include_directories(
+  # android-base/unique_fd.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libbase/include/'),
+  # system/core/libsystem/
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libsystem/'),
+  # hardware/gralloc.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/'),
+  # system/graphics-base-v1.0.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libsystem/include/'),
+  # sync/sync.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libsync/include'),
+  # libvndksupport
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libvndksupport/include'),
+  # libsysutils
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libsysutils/'),
+  # graphics.common-V4 AIDL headers
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/'),
+  # libcutils
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libcutils/include'),
+  # log/log.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/logging/liblog/include_vndk/'),
+  # BufferDescriptorInfo.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/allocator/aidl/android.hardware.graphics.allocator-V2-ndk-source/gen/include/'),
+  # graphics.common@1.2
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/1.2/android.hardware.graphics.common@1.2_genc++_headers/gen/'),
+  # graphics.common@1.1
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/1.1/android.hardware.graphics.common@1.1_genc++_headers/gen/'),
+  # graphics.common@1.0
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/1.0/android.hardware.graphics.common@1.0_genc++_headers/gen/'),
+  # Hidlsupport.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libhidl/base/include/'),
+  # utils/Error.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libutils/include'),
+  # fmq/MQDescriptorBase.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libfmq/base/'),
+  # IMapper 4.0
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/mapper/4.0/android.hardware.graphics.mapper@4.0_genc++_headers/gen/'),
+  # IBase 1.0
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/system/libhidl/transport/base/1.0/android.hidl.base@1.0_genc++_headers/gen/'),
+  # IServiceNotification 1.0
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/system/libhidl/transport/manager/1.0/android.hidl.manager@1.0_genc++_headers/gen/'),
+  # gralloctypes/Gralloc4.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/gralloc/types/include/'),
+  # system/window.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/nativewindow/include/'),
+  # nativebase.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/nativebase/include/'),
+  #
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/common/aidl/android.hardware.common-V2-ndk-source/gen/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/binder/ndk/include_platform/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/allocator/4.0/android.hardware.graphics.allocator@4.0_genc++_headers/gen/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libhidl/transport/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/binder/include/'),
+  # framework and libhwbinder both have IBinder.h
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libhwbinder/include/'),
+  # local shim includes
+  join_paths('.', 'include/stable-c-v34/include'),
+  join_paths('.', 'include/stable-c-v34/implutils/include/'),
+  join_paths('.', 'include/'),
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/system/core/libsync/include/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/math/include/',
+#'./subprojects/libdrm/android/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/aidl/android.hardware.graphics.composer3-V1-ndk-source/gen/include/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/frameworks/native/libs/gui/libgui_aidl_static/android_vendor.34_arm_armv8-a_static/gen/',
+'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/',
 )
 
 inc_include = [include_directories('.')]
+inc_include += inc_extra_v34
 
 src_common = files(
     'compositor/DrmKmsPlan.cpp',
@@ -28,22 +106,84 @@ srcs_hwc2_device = [
     'hwc2_device/HwcLayer.cpp',
 ]
 
-deps = [
-    dependency('cutils'),
-    dependency('drm'),
-    dependency('hardware'),
-    dependency('hidlbase'),
-    dependency('log'),
-    dependency('sync'),
-    dependency('ui'),
-    dependency('utils'),
-    dependency('aidlcommonsupport'),
-    dependency('android.hardware.graphics.composer@2.1-resources'),
-    dependency('android.hardware.graphics.composer@2.2-resources'),
+# from mesa android-stub
+base_deps = []
+stub_libs = []
+lib_names = [
+        'cutils', 'hardware', 'log', 'base',
+        'nativewindow', 'sync', 'binder_ndk', 'utils',
+        'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase','ui','c++_shared_vendor',
 ]
 
+#  if with_libbacktrace
+#    lib_names += ['backtrace']
+#  endif
+
+  foreach lib : lib_names
+    stub_libs += shared_library(
+      lib,
+      files('android_stub/' + lib + '_stub.cpp'),
+      include_directories : inc_include,
+#      c_args: common_cflags,
+#      cpp_args: common_cppflags,
+      link_args: '-Wl,--unresolved-symbols=ignore-all',
+      install : false,
+      #pic: true,
+    )
+  base_deps = declare_dependency(
+    link_with : stub_libs,
+  )
+endforeach
+
+# Try to find system libdrm first, fall back to subproject if missing
+libdrm_dep = dependency(
+  'libdrm',
+  version: '>=2.4.100',
+  required: true,
+  fallback: ['libdrm', 'libdrm_dep'],
+  static: true
+)
+
+# Start with any existing deps
+deps = [libdrm_dep, base_deps]
+
+subproject('libdrm')
+
 common_cpp_flags = [
-    '-DUSE_IMAPPER4_METADATA_API',
+#    '-DUSE_IMAPPER4_METADATA_API',
+  '-O0', '-g',
+  '-fPIC',
+  '-fvisibility=default',
+#  '-fno-inline',
+  '-fexceptions',
+  '-fno-rtti',
+  '-Wno-unused-parameter',
+]
+
+common_link_flags = [
+  '-Wl,--no-gc-sections',
+'-Wl,--whole-archive', '-lc++_static', '-Wl,--no-whole-archive',
+#  '-Wl,-soname,libhidlbase.so', # or the actual SONAME you’re stubbing
+#  '-shared',
+#  '-nostdlib++',
+#  '-llog',
+#  '-lc',
+#  '-lc++',
+#'-static-libstdc++',
+#'-lc++abi',
+#'-static',
+#  '-static-libstdc++',
+#  '-stdlib=libstdc++',
+#    '-lc++_static',
+#    '-lc++abi',
+#    '-lm',
+#    '-L'+libcxx_search_path',
+#  '-l:libc++_shared.so',
+#  '-Wl,--no-as-needed',
+#   '-lc++', '-lc++abi',
+#   '-latomic',
+#  '-lhidlbase',
+#'-Wl,-Bstatic', '-lc++_static', '-lc++abi', '-Wl,-Bdynamic',
 ]
 
 dep_libdisplay_info = dependency('display_info', required : false)
@@ -66,6 +206,7 @@ drmhwc_common = static_library(
 # TODO remove hwc2 flags from common code (backends needs rework)
     cpp_args : common_cpp_flags + hwc2_cpp_flags,
     dependencies : deps,
+    include_directories: inc_include,
 )
 
 subdir('hwc2_device')

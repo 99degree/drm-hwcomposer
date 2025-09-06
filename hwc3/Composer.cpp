@@ -43,7 +43,7 @@ ndk::ScopedAStatus Composer::createClient(
     return ToBinderStatus(hwc3::Error::kNoResources);
   }
 
-  client->Init();
+  client->init();
 
   *out_client = client;
   client_ = client;
@@ -63,8 +63,11 @@ binder_status_t Composer::dump(int fd, const char** /*args*/,
 
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-static-cast-downcast)
   auto* client = static_cast<ComposerClient*>(client_instance.get());
-  output << client->Dump();
-
+#if 0
+  output << client->dump();
+#else
+  output << "no impl\n";
+#endif
   auto output_str = output.str();
   write(fd, output_str.c_str(), output_str.size());
   return STATUS_OK;

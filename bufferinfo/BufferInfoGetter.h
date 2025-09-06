@@ -39,6 +39,10 @@ class BufferInfoGetter {
   virtual auto GetBoInfo(buffer_handle_t handle)
       -> std::optional<BufferInfo> = 0;
 
+  virtual int ImportHandle(buffer_handle_t raw, buffer_handle_t* imported);
+
+  virtual void FreeHandle(buffer_handle_t handle);
+
   virtual std::optional<BufferUniqueId> GetUniqueId(buffer_handle_t handle);
 
   static BufferInfoGetter *GetInstance();

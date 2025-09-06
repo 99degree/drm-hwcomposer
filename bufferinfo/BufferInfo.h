@@ -18,6 +18,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <hardware/gralloc.h>
 
 constexpr int kBufferMaxPlanes = 4;
 
@@ -65,4 +66,7 @@ struct BufferInfo {
    * managed elsewhere. The shared_ptr is used to ensure that the fds are not
    * closed while the BufferInfo is still in use. */
   std::shared_ptr<PrimeFdsSharedBase> fds_shared;
+
+  /* this is supposed to hold the local pointer currently GraphicBufferMapper.get() */
+  buffer_handle_t *raw;
 };

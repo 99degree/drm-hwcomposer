@@ -23,6 +23,7 @@ shared_library(
     dependencies : deps,
     install : true,
     link_whole: [drmhwc_common, drmhwc_hwc2_common],
+#    link_args: ['-Wl,--unresolved-symbols=ignore-all'],
     install_dir : get_option('libdir') / 'hw',
     include_directories: inc_include,
 )

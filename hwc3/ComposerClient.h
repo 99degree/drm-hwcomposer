@@ -20,14 +20,33 @@
 
 #include "aidl/android/hardware/graphics/composer3/BnComposerClient.h"
 #include "aidl/android/hardware/graphics/composer3/LayerCommand.h"
+#if __ANDROID_API__ >= 35
+#include <aidl/android/hardware/graphics/composer3/Luts.h>
+#endif
+#include <aidl/android/hardware/graphics/common/HdrConversionStrategy.h>
+#include <aidl/android/hardware/graphics/common/HdrConversionCapability.h>
 #include "hwc2_device/HwcLayer.h"
 #include "hwc3/CommandResultWriter.h"
 #include "hwc3/Utils.h"
 #include "utils/Mutex.h"
 
+/* this is really a messy */
+#include <aidl/android/gui/HdrConversionCapability.h>
+#include <aidl/android/gui/OverlayProperties.h>
+
+#if __ANDROID_API__ < 35
+#define __override__
+#else
+#define __override override
+#endif
+
+#if __ANDROID_API__ >= 35
 using AidlHdcpLevels = aidl::android::hardware::drm::HdcpLevels;
+#endif
+
 using AidlPixelFormat = aidl::android::hardware::graphics::common::PixelFormat;
 using AidlNativeHandle = aidl::android::hardware::common::NativeHandle;
+using OverlayProperties = android::gui::OverlayProperties;
 
 namespace android {
 class HwcDisplay;
@@ -42,7 +61,9 @@ class ComposerClient : public BnComposerClient {
   ComposerClient();
   ~ComposerClient() override;
 
+  void init();
   void Init();
+  std::string dump();
   std::string Dump();
 
   // composer3 interface
@@ -133,14 +154,14 @@ class ComposerClient : public BnComposerClient {
 #if __ANDROID_API__ >= 34
 
   ndk::ScopedAStatus getOverlaySupport(
-      OverlayProperties* out_overlay_properties) override;
+      OverlayProperties* out_overlay_properties) __override__;
   ndk::ScopedAStatus getHdrConversionCapabilities(
-      std::vector<common::HdrConversionCapability>* out_capabilities) override;
+      std::vector<common::HdrConversionCapability>* out_capabilities) __override__;
   ndk::ScopedAStatus setHdrConversionStrategy(
       const common::HdrConversionStrategy& conversion_strategy,
-      common::Hdr* out_hdr) override;
+      common::Hdr* out_hdr) __override__;
   ndk::ScopedAStatus setRefreshRateChangedCallbackDebugEnabled(
-      int64_t display, bool enabled) override;
+      int64_t display, bool enabled) __override__;
 
 #endif
 
@@ -158,9 +179,12 @@ class ComposerClient : public BnComposerClient {
 #endif
 
   ndk::ScopedAStatus getMaxLayerPictureProfiles(
-      int64_t display, int32_t* maxProfiles) override;
+      int64_t display, int32_t* maxProfiles) __override__;
+
+#if __ANDROID_API__ >= 35
   ndk::ScopedAStatus getLuts(int64_t, const std::vector<Buffer>&,
                              std::vector<Luts>* out_luts) override;
+#endif
 
  protected:
   ::ndk::SpAIBinder createBinder() override;
