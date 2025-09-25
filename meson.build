@@ -150,6 +150,8 @@ deps = [libdrm_dep, base_deps]
 subproject('libdrm')
 
 common_cpp_flags = [
+  '-D__ANDROID_MIN_SDK_VERSION__=34',
+  '-DANDROID_API_LEVEL=34',
 #    '-DUSE_IMAPPER4_METADATA_API',
   '-O0', '-g',
   '-fPIC',
