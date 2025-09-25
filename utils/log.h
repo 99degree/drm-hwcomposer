@@ -26,14 +26,23 @@
 #include <cstdio>
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGE
 #define ALOGE(args...) printf("ERR: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGW
 #define ALOGW(args...) printf("WARN: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGI
 #define ALOGI(args...) printf("INFO: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGD
 #define ALOGD(args...) printf("DBG:" args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGV
 #define ALOGV(args...) printf("VERBOSE: " args)
-
+#endif
 #endif
