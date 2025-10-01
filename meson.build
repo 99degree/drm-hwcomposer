@@ -83,7 +83,6 @@ inc_extra_v34 = include_directories(
 '/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/frameworks/native/libs/gui/libgui_aidl_static/android_vendor.34_arm_armv8-a_static/gen/',
 '/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/',
   join_paths(ndk_root, 'prebuilt/vndk/v30/arm64/include/generated-headers/hardware/interfaces/graphics/composer/2.1/android.hardware.graphics.composer@2.1_genc++_headers/gen/',),
-
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/'),
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/math/include/'),
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libfmq/include'),
@@ -111,75 +110,23 @@ srcs_hwc2_device = [
     'hwc2_device/HwcLayer.cpp',
 ]
 
-# from mesa android-stub
-base_deps = []
-stub_libs = []
-lib_names = [
-        'cutils', 'hardware', 'log', 'base',
-        'nativewindow', 'sync', 'binder_ndk', 'utils',
-        'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase','ui',
-]
-
-#  if with_libbacktrace
-#    lib_names += ['backtrace']
-#  endif
-
-  foreach lib : lib_names
-    stub_libs += shared_library(
-      lib,
-      files('android_stub/' + lib + '_stub.cpp'),
-      include_directories : inc_include,
-#      c_args: common_cflags,
-#      cpp_args: common_cppflags,
-      link_args: '-Wl,--unresolved-symbols=ignore-all',
-      install : false,
-      #pic: true,
-    )
-  base_deps = declare_dependency(
-    link_with : stub_libs,
-  )
-endforeach
-
-# Try to find system libdrm first, fall back to subproject if missing
-libdrm_dep = dependency(
-  'libdrm',
-  version: '>=2.4.100',
-  required: true,
-  fallback: ['libdrm', 'libdrm_dep'],
-  static: true
-)
-
-# Start with any existing deps
-deps = [libdrm_dep, base_deps]
-
-if false
-base_deps = []
-stub_libs = []
-lib_names = ['ui']
-
-foreach lib : lib_names
-    stub_libs += static_library(
-      lib,
-      files('android_stub/' + lib + '_static_' + '_stub.cpp'),
-      include_directories : inc_include,
-#      c_args: common_cflags,
-#      cpp_args: common_cppflags,
-      link_args: '-Wl,--unresolved-symbols=ignore-all',
-      install : false,
-      #pic: true,
-    )
-  base_deps = declare_dependency(
-    link_with : stub_libs,
-  )
-endforeach
-
-deps += base_deps
-endif
-
-
-subproject('libdrm')
+common_cflags = []
 
 common_cpp_flags = [
+# '-D__NR_memfd_create',
+#'-DHAS_DMABUF_SYSTEM_HEAP',
+#'-D_LIBCPP___CONFIG_SITE',
+#'-D_LIBCPP_ABI_VERSION=1',
+#'-D_LIBCPP_ABI_NAMESPACE __ndk1',
+#'-D_LIBCPP_HAS_NO_VENDOR_AVAILABILITY_ANNOTATIONS',
+#'-D_LIBCPP_HAS_NO_STD_MODULES',
+#'-D_LIBCPP_HAS_NO_TIME_ZONE_DATABASE',
+#'-D_LIBCPP_PSTL_CPU_BACKEND_THREAD',
+#'-D_LIBCPP_HARDENING_MODE_DEFAULT=2',
+#'-D_LIBCPP_ABI_NAMESPACE=__1',
+#'-D__ANDROID_API__=34',
+
+  '-D__ANDROID__',
   '-D__ANDROID_MIN_SDK_VERSION__=34',
   '-DANDROID_API_LEVEL=34',
 #    '-DUSE_IMAPPER4_METADATA_API',
@@ -217,6 +164,80 @@ common_link_flags = [
 #  '-lhidlbase',
 #'-Wl,-Bstatic', '-lc++_static', '-lc++abi', '-Wl,-Bdynamic',
 ]
+
+# from mesa android-stub
+base_deps = []
+stub_lib = []
+stub_libs = []
+lib_names = [
+ 'cutils', 'hardware', 'log', 'base',
+ 'nativewindow', 'sync', 'binder_ndk', 'utils', 'fmq',
+ 'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase', 'ui', 'binder'
+]
+
+#  if with_libbacktrace
+#    lib_names += ['backtrace']
+#  endif
+
+  foreach lib : lib_names
+    stub_lib = shared_library(
+      lib,
+      files('android_stub/' + lib + '_stub.cpp'),
+      include_directories : inc_include,
+      c_args: ['-fvisibility=default', '-fno-lto'],
+      cpp_args: ['-fvisibility=default', '-fno-lto'],
+      link_args: ['-Wl,--unresolved-symbols=ignore-all',
+		 '-Wl,--whole-archive', 
+		'-Wl,--no-gc-sections',
+		'-Wl,--allow-multiple-definition',
+      ],
+      install : false,
+      #pic: true,
+    )
+  stub_libs += stub_lib
+  base_deps += declare_dependency(
+	link_with : stub_lib
+  )
+endforeach
+
+subproject('libdrm')
+
+# Try to find system libdrm first, fall back to subproject if missing
+libdrm_dep = dependency(
+  'libdrm',
+  version: '>=2.4.100',
+  required: true,
+  fallback: ['libdrm', 'libdrm_dep'],
+  static: true
+)
+
+# Start with any existing deps
+deps = [libdrm_dep, base_deps]
+
+if false
+base_deps += []
+stub_libs += []
+lib_names = ['ui']
+
+foreach lib : lib_names
+    stub_libs += static_library(
+      lib,
+      files('android_stub/' + lib + '_static_' + '_stub.cpp'),
+      include_directories : inc_include,
+#      c_args: common_cflags,
+#      cpp_args: common_cppflags,
+      link_args: '-Wl,--unresolved-symbols=ignore-all',
+      install : false,
+      #pic: true,
+    )
+  base_deps = declare_dependency(
+    link_args: ['-l' + lib],
+    link_with : stub_libs,
+  )
+endforeach
+
+deps += base_deps
+endif
 
 dep_libdisplay_info = dependency('display_info', required : false)
 if dep_libdisplay_info.found()
