@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#define LOG_TAG "android.hardware.graphics.composer@2.1-service"
+#define LOG_TAG "android.hardware.graphics.composer@2.4-service"
 
 #include <sched.h>
 
