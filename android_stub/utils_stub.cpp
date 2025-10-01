@@ -1,47 +1,81 @@
-#include <cstdint>
+// utils_stub.cpp
+// Stub libutils.so: export RefBase symbols with exact prototypes.
+// Every method is marked used + default visibility to force emission.
+
 #include <cstddef>
-#include <string>
-#include <stdarg.h>
+#include <cstdint>
+#include <utils/RefBase.h>
 
 namespace android {
 
-// ───────────── RefBase ─────────────
-class RefBase {
-public:
-    RefBase() {}
-    virtual ~RefBase() {}
+// Constructor must initialize const member mRefs.
+__attribute__((used,visibility("default")))
+RefBase::RefBase() : mRefs(nullptr) {}
 
-    virtual void onFirstRef() {}
-    virtual void onLastStrongRef(const void*) {}
-    virtual bool onIncStrongAttempted(uint32_t, const void*) { return true; }
-    virtual void onLastWeakRef(const void*) {}
+__attribute__((used,visibility("default")))
+RefBase::~RefBase() {}
 
-    void incStrong(const void*) {}
-    void decStrong(const void*) {}
-    int32_t getStrongCount() const { return 1; }
-};
+// Strong reference management
+__attribute__((used,visibility("default")))
+void RefBase::incStrong(const void* /*id*/) const {}
 
-// Dummy subclass to force vtable emission
-class DummyRefBase : public RefBase {
-public:
-    DummyRefBase() = default;
-    ~DummyRefBase() override = default;
-};
+__attribute__((used,visibility("default")))
+void RefBase::decStrong(const void* /*id*/) const {}
 
-// ───────────── Logging ─────────────
-extern "C" void __android_log_print(int, const char*, const char*, ...) {}
-extern "C" void __android_log_write(int, const char*, const char*) {}
-extern "C" void __android_log_vprint(int, const char*, const char*, va_list) {}
+__attribute__((used,visibility("default")))
+int32_t RefBase::getStrongCount() const { return 0; }
 
-void ALOGE(const char* fmt, ...) {}
-void ALOGW(const char* fmt, ...) {}
-void ALOGI(const char* fmt, ...) {}
-void ALOGD(const char* fmt, ...) {}
+__attribute__((used,visibility("default")))
+void RefBase::forceIncStrong(const void* /*id*/) const {}
+
+__attribute__((used,visibility("default")))
+void RefBase::incStrongRequireStrong(const void* /*id*/) const {}
+
+// Weak reference management
+__attribute__((used,visibility("default")))
+RefBase::weakref_type* RefBase::createWeak(const void* /*id*/) const {
+    return nullptr;
+}
+
+__attribute__((used,visibility("default")))
+RefBase::weakref_type* RefBase::getWeakRefs() const {
+    return nullptr;
+}
+
+// Lifetime control
+__attribute__((used,visibility("default")))
+void RefBase::extendObjectLifetime(int /*mode*/) {}
+
+__attribute__((used,visibility("default")))
+void RefBase::renameRefs(size_t /*n*/, const ReferenceRenamer& /*renamer*/) {}
+
+__attribute__((used,visibility("default")))
+void RefBase::renameRefId(weakref_type* /*wr*/, const void* /*old_id*/, const void* /*new_id*/) {}
+
+__attribute__((used,visibility("default")))
+void RefBase::renameRefId(RefBase* /*rb*/, const void* /*old_id*/, const void* /*new_id*/) {}
+
+// Lifecycle hooks
+__attribute__((used,visibility("default")))
+void RefBase::onFirstRef() {}
+
+__attribute__((used,visibility("default")))
+void RefBase::onLastStrongRef(const void* /*id*/) {}
+
+__attribute__((used,visibility("default")))
+bool RefBase::onIncStrongAttempted(uint32_t /*flags*/, const void* /*id*/) { return false; }
+
+__attribute__((used,visibility("default")))
+void RefBase::onLastWeakRef(const void* /*id*/) {}
+
+// Nested weakref_type methods
+__attribute__((used,visibility("default")))
+void RefBase::weakref_type::decWeak(const void* /*id*/) {}
 
 } // namespace android
 
-// Force symbol emission
-extern "C" void __emit_refbase_symbols__() {
-    android::DummyRefBase dummy;
-    android::ALOGE("RefBase stub active");
+// LightRefBase failure reporter
+extern "C" {
+__attribute__((used,visibility("default")))
+void android_LightRefBase_reportIncStrongRequireStrongFailed(const void* /*id*/) {}
 }

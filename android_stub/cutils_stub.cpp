@@ -60,3 +60,7 @@ int native_handle_init(void*, int, int) {
 }
 
 }
+extern "C" {
+int uevent_kernel_multicast_recv(int, void*, size_t, bool) { return -1; }
+int uevent_open_socket(int, bool) { return -1; }
+}
