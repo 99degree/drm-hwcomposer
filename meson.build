@@ -82,6 +82,11 @@ inc_extra_v34 = include_directories(
 '/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/aidl/android.hardware.graphics.composer3-V1-ndk-source/gen/include/',
 '/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/frameworks/native/libs/gui/libgui_aidl_static/android_vendor.34_arm_armv8-a_static/gen/',
 '/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/',
+  join_paths(ndk_root, 'prebuilt/vndk/v30/arm64/include/generated-headers/hardware/interfaces/graphics/composer/2.1/android.hardware.graphics.composer@2.1_genc++_headers/gen/',),
+
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/math/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libfmq/include'),
 )
 
 inc_include = [include_directories('.')]
@@ -112,7 +117,7 @@ stub_libs = []
 lib_names = [
         'cutils', 'hardware', 'log', 'base',
         'nativewindow', 'sync', 'binder_ndk', 'utils',
-        'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase','ui','c++_shared_vendor',
+        'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase','ui',
 ]
 
 #  if with_libbacktrace
@@ -146,6 +151,31 @@ libdrm_dep = dependency(
 
 # Start with any existing deps
 deps = [libdrm_dep, base_deps]
+
+if false
+base_deps = []
+stub_libs = []
+lib_names = ['ui']
+
+foreach lib : lib_names
+    stub_libs += static_library(
+      lib,
+      files('android_stub/' + lib + '_static_' + '_stub.cpp'),
+      include_directories : inc_include,
+#      c_args: common_cflags,
+#      cpp_args: common_cppflags,
+      link_args: '-Wl,--unresolved-symbols=ignore-all',
+      install : false,
+      #pic: true,
+    )
+  base_deps = declare_dependency(
+    link_with : stub_libs,
+  )
+endforeach
+
+deps += base_deps
+endif
+
 
 subproject('libdrm')
 
@@ -212,4 +242,4 @@ drmhwc_common = static_library(
 )
 
 subdir('hwc2_device')
-subdir('hwc3')
+#subdir('hwc3')

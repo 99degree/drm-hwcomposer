@@ -6,6 +6,11 @@ src_hwc2_device = files(
     'HwcLayer.cpp',
 )
 
+composer_service = files (
+    'service.cpp',
+    'ComposerResources.cpp',
+)
+
 drmhwc_hwc2_common = static_library(
     'drm_hwc2',
     src_hwc2_device,
@@ -25,5 +30,20 @@ shared_library(
     link_whole: [drmhwc_common, drmhwc_hwc2_common],
 #    link_args: ['-Wl,--unresolved-symbols=ignore-all'],
     install_dir : get_option('libdir') / 'hw',
+    include_directories: inc_include,
+)
+
+executable(
+    'android.hardware.graphics.composer@2.1-service',
+    composer_service,
+    cpp_args : common_cpp_flags + hwc2_cpp_flags,
+    dependencies : deps,
+    install : true,
+    link_args : [
+#    -Wl,--unresolved-symbols=ignore-all',
+#    '-Wl,--no-as-needed',
+    ],
+    link_whole: [drmhwc_hwc2_common],
+    install_dir : get_option('bindir') /'hw',
     include_directories: inc_include,
 )
