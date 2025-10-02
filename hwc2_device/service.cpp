@@ -16,6 +16,8 @@
 
 #define LOG_TAG "android.hardware.graphics.composer@2.4-service"
 
+#include "ashmem2memfd.h"
+
 #include <sched.h>
 
 #include <android/hardware/graphics/composer/2.1/IComposer.h>
@@ -47,7 +49,7 @@ int main() {
     if (composer == nullptr) {
         return 1;
     }
-    if (composer->registerAsService() != android::NO_ERROR) {
+    if (composer->registerAsService("") != android::NO_ERROR) {
         ALOGE("failed to register service");
         return 1;
     }

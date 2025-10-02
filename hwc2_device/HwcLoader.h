@@ -24,13 +24,13 @@
 
 #include <composer-hal/2.1/Composer.h>
 #include <composer-passthrough/2.1/HwcHal.h>
-#include <hardware/fb.h>
+//#include <hardware/fb.h>
 #include <hardware/gralloc.h>
 #include <hardware/hardware.h>
 #include <hardware/hwcomposer.h>
 #include <hardware/hwcomposer2.h>
-#include <hwc2on1adapter/HWC2On1Adapter.h>
-#include <hwc2onfbadapter/HWC2OnFbAdapter.h>
+//#include <hwc2on1adapter/HWC2On1Adapter.h>
+//#include <hwc2onfbadapter/HWC2OnFbAdapter.h>
 #include <log/log.h>
 
 extern "C" {
@@ -103,11 +103,12 @@ class HwcLoader {
    protected:
     // open hwcomposer2 device, install an adapter if necessary
     static hwc2_device_t* openDeviceWithAdapter(const hw_module_t* module, bool* outAdapted) {
+#if 0
         if (module->id && std::string(module->id) == GRALLOC_HARDWARE_MODULE_ID) {
             *outAdapted = true;
             return adaptGrallocModule(module);
         }
-
+#endif
         hw_device_t* device;
         int error = module->methods->open(module, HWC_HARDWARE_COMPOSER, &device);
         if (error) {
@@ -127,6 +128,7 @@ class HwcLoader {
         return reinterpret_cast<hwc2_device_t*>(device);
     }
    private:
+#if 0
     static hwc2_device_t* adaptGrallocModule(const hw_module_t* module) {
         framebuffer_device_t* device;
         int error = framebuffer_open(module, &device);
@@ -137,7 +139,7 @@ class HwcLoader {
 
         return new HWC2OnFbAdapter(device);
     }
-#if 0
+
     static hwc2_device_t* adaptHwc1Device(hwc_composer_device_1* device) {
         int minor = (device->common.version >> 16) & 0xf;
         if (minor < 1) {
