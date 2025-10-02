@@ -25,8 +25,6 @@ namespace android {
 class BufferInfoMinigbm : public LegacyBufferInfoGetter {
  public:
   using LegacyBufferInfoGetter::LegacyBufferInfoGetter;
-  int ImportHandle(buffer_handle_t raw, buffer_handle_t* imported);
-  void FreeHandle(buffer_handle_t handle);
   auto GetBoInfo(buffer_handle_t handle) -> std::optional<BufferInfo> override;
   int ValidateGralloc() override;
 };

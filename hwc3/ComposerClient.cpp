@@ -40,6 +40,7 @@
 #include <cutils/native_handle.h>
 #include <hardware/hwcomposer2.h>
 #include <hardware/hwcomposer_defs.h>
+#include <ui/GraphicBufferMapper.h>
 
 #include "bufferinfo/BufferInfo.h"
 #include "compositor/DisplayInfo.h"
@@ -357,7 +358,8 @@ class Hwc3BufferHandle : public PrimeFdsSharedBase {
       -> std::shared_ptr<Hwc3BufferHandle> {
     auto hwc3 = std::shared_ptr<Hwc3BufferHandle>(new Hwc3BufferHandle());
 
-    ::android::BufferInfoGetter::GetInstance()->ImportHandle(handle, &hwc3->imported_handle_);
+    ::android::GraphicBufferMapper::get()
+        .importBufferNoValidate(handle, &hwc3->imported_handle_);
 
     return hwc3;
   }
@@ -367,7 +369,7 @@ class Hwc3BufferHandle : public PrimeFdsSharedBase {
   }
 
   ~Hwc3BufferHandle() override {
-    ::android::BufferInfoGetter::GetInstance()->FreeHandle(imported_handle_);
+    ::android::GraphicBufferMapper::get().freeBuffer(imported_handle_);
   }
 
  private:

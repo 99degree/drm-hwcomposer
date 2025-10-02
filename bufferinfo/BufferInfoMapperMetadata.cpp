@@ -15,7 +15,6 @@
  */
 
 #if __ANDROID_API__ >= 30
-#ifdef USE_IMAPPER4_METADATA_API
 
 #define LOG_TAG "drmhwc"
 
@@ -38,26 +37,6 @@ BufferInfoGetter *BufferInfoMapperMetadata::CreateInstance() {
     return nullptr;
 
   return new BufferInfoMapperMetadata();
-}
-
-int BufferInfoMapperMetadata::ImportHandle(buffer_handle_t raw, buffer_handle_t* imported) {
-    if (!raw || !imported) {
-        return -EINVAL;
-    }
-
-    // This is the original gralloc4 import path
-    auto err = ::android::GraphicBufferMapper::get()
-                   .importBufferNoValidate(raw, imported);
-    if (err != ::android::OK) {
-        ALOGE("BufferInfoMapperMetadata: importBufferNoValidate failed: %d", err);
-        return -EINVAL;
-    }
-    return 0;
-}
-
-void BufferInfoMapperMetadata::FreeHandle(buffer_handle_t handle) {
-    if (!handle) return;
-    ::android::GraphicBufferMapper::get().freeBuffer(handle);
 }
 
 /* The implementation below makes assumptions on the order and number of file
@@ -168,5 +147,4 @@ auto BufferInfoMapperMetadata::GetBoInfo(buffer_handle_t handle)
 
 }  // namespace android
 
-#endif
 #endif

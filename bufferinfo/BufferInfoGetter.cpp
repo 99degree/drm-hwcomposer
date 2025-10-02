@@ -38,15 +38,6 @@ namespace android {
 BufferInfoGetter *BufferInfoGetter::GetInstance() {
   static std::unique_ptr<BufferInfoGetter> inst;
   if (!inst) {
-#if __ANDROID_API__ >= 34 && defined(USE_IMAPPER5_METADATA_API)
-    inst.reset(BufferInfoMapper5Metadata::CreateInstance());
-    if(inst) {
-      return inst.get();
-    } else {
-      ALOGW(
-          "Generic buffer getter5 is not available. Falling back to getter4...");
-    }
-#endif
 #if __ANDROID_API__ >= 30 && defined(USE_IMAPPER4_METADATA_API)
     inst.reset(BufferInfoMapperMetadata::CreateInstance());
     if (!inst) {
@@ -60,14 +51,6 @@ BufferInfoGetter *BufferInfoGetter::GetInstance() {
   }
 
   return inst.get();
-}
-
-/* supposed there is no need to store anything about buffer_handle_t */
-int BufferInfoGetter::ImportHandle(buffer_handle_t raw, buffer_handle_t* imported) {
-    return true;
-}
-
-void BufferInfoGetter::FreeHandle(buffer_handle_t handle) {
 }
 
 std::optional<BufferUniqueId> BufferInfoGetter::GetUniqueId(
