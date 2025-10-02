@@ -4,7 +4,7 @@ project(
     version : '3',
     license : 'APACHE-2.0',
     meson_version : '>= 0.56',
-    default_options : ['buildtype=debugoptimized', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++20', 'cpp_rtti=false']
+    default_options : ['buildtype=debug', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++20', 'cpp_rtti=false']
 )
 
 ndk_root = '/usr/android-ndk-r27d'
@@ -71,19 +71,19 @@ inc_extra_v34 = include_directories(
   join_paths('.', 'include/stable-c-v34/include'),
   join_paths('.', 'include/stable-c-v34/implutils/include/'),
   join_paths('.', 'include/'),
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/system/core/libsync/include/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/math/include/',
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/core/libsync/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/hardware/libhardware/include/'),
 #'./subprojects/libdrm/android/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/aidl/android.hardware.graphics.composer3-V1-ndk-source/gen/include/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/frameworks/native/libs/gui/libgui_aidl_static/android_vendor.34_arm_armv8-a_static/gen/',
-'/usr/android-ndk-r27d/prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/',
-  join_paths(ndk_root, 'prebuilt/vndk/v30/arm64/include/generated-headers/hardware/interfaces/graphics/composer/2.1/android.hardware.graphics.composer@2.1_genc++_headers/gen/',),
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/composer/aidl/android.hardware.graphics.composer3-V1-ndk-source/gen/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/frameworks/native/libs/gui/libgui_aidl_static/android_vendor.34_arm_armv8-a_static/gen/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/generated-headers/hardware/interfaces/graphics/common/aidl/android.hardware.graphics.common-V4-ndk-source/gen/include/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v30/arm64/include/generated-headers/hardware/interfaces/graphics/composer/2.1/android.hardware.graphics.composer@2.1_genc++_headers/gen/'),
+# make use of ui/include_vndk first, then use ui/include/
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include_vndk/'),
+  join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/ui/include/'),
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/frameworks/native/libs/math/include/'),
   join_paths(ndk_root, 'prebuilt/vndk/v34/arm64/include/system/libfmq/include'),
 )
@@ -172,28 +172,35 @@ stub_libs = []
 lib_names = [
  'cutils', 'hardware', 'log', 'base',
  'nativewindow', 'sync', 'binder_ndk', 'utils', 'fmq',
- 'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase', 'ui', 'binder'
+ 'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase', 'ui', 'binder',
+ 'android.hardware.graphics.composer@2.1',
 ]
 
 #  if with_libbacktrace
 #    lib_names += ['backtrace']
 #  endif
+foreach lib : lib_names
+  stub_lib = shared_library(
+    lib,
+    files('android_stub/' + lib + '_stub.cpp'),
+    include_directories : inc_include,
 
-  foreach lib : lib_names
-    stub_lib = shared_library(
-      lib,
-      files('android_stub/' + lib + '_stub.cpp'),
-      include_directories : inc_include,
-      c_args: ['-fvisibility=default', '-fno-lto'],
-      cpp_args: ['-fvisibility=default', '-fno-lto'],
-      link_args: ['-Wl,--unresolved-symbols=ignore-all',
-		 '-Wl,--whole-archive', 
-		'-Wl,--no-gc-sections',
-		'-Wl,--allow-multiple-definition',
-      ],
-      install : false,
-      #pic: true,
-    )
+    # Compiler flags: keep symbols visible, disable optimizations that strip them
+    c_args: ['-fvisibility=default', '-fno-lto', '-fno-inline'],
+    cpp_args: ['-fvisibility=default', '-fno-lto', '-fno-inline'],
+
+    # Linker flags: don’t drop sections, export everything
+    link_args: [
+      '-fvisibility=default',
+      '-Wl,--unresolved-symbols=ignore-all',
+      '-Wl,--export-dynamic',
+      '-Wl,--no-gc-sections',
+      '-Wl,--allow-multiple-definition',
+#      '-Wl,--version-script=' + meson.current_source_dir() + '/export_all.map',
+    ],
+
+    install : false,
+  )
   stub_libs += stub_lib
   base_deps += declare_dependency(
 	link_with : stub_lib

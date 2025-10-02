@@ -9,6 +9,7 @@ src_hwc2_device = files(
 composer_service = files (
     'service.cpp',
     'ComposerResources.cpp',
+    'GraphicBufferMapper.cpp',
 )
 
 drmhwc_hwc2_common = static_library(
