@@ -185,3 +185,23 @@ mapper4::IMapper::getFromBufferDescriptorInfo(const BufferDescriptorInfo&,
     cb(Error::NONE, ah::hidl_vec<uint8_t>{});
     return {};
 }
+
+/*
+ * imapper4_getservice_stub.cpp
+ * Satisfy link-time dependency on IMapper::getService(...) without HIDL.
+ * Returns nullptr and does not talk to binder.
+ */
+
+#include <android/hardware/graphics/mapper/4.0/IMapper.h>
+#include <utils/StrongPointer.h>
+#include <string>
+
+namespace android::hardware::graphics::mapper::V4_0 {
+
+// Static method definition to satisfy the linker.
+::android::sp<IMapper> IMapper::getService(const std::string& /*serviceName*/,
+                                           bool /*getStub*/) {
+    return nullptr;
+}
+
+} // namespace android::hardware::graphics::mapper::V4_0

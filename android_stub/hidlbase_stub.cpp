@@ -179,3 +179,20 @@ hidl_string::hidl_string(
 
 } // namespace hardware
 } // namespace android
+
+/*
+ * hidl_return_status_stub.cpp
+ * No-op implementation of android::hardware::details::return_status::onValueRetrieval() const
+ * to satisfy link-time dependencies from HIDL Return<T> conversions.
+ */
+
+#include <hidl/Status.h>
+
+namespace android::hardware::details {
+
+__attribute__((used,visibility("default")))
+void return_status::onValueRetrieval() const {
+    // Intentionally no-op for stub builds.
+}
+
+} // namespace android::hardware::details

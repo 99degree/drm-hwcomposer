@@ -10,6 +10,7 @@ composer_service = files (
     'service.cpp',
     'ComposerResources.cpp',
     'GraphicBufferMapper.cpp',
+    'GrallocMapper.cpp',
 )
 
 drmhwc_hwc2_common = static_library(
@@ -19,18 +20,6 @@ drmhwc_hwc2_common = static_library(
     cpp_args : common_cpp_flags + hwc2_cpp_flags,
     dependencies : deps,
     link_with: drmhwc_common,
-    include_directories: inc_include,
-)
-
-shared_library(
-    'hwcomposer.drm',
-    name_prefix : '',
-    cpp_args : common_cpp_flags + hwc2_cpp_flags,
-    dependencies : deps,
-    install : true,
-    link_whole: [drmhwc_common, drmhwc_hwc2_common],
-#    link_args: ['-Wl,--unresolved-symbols=ignore-all'],
-    install_dir : get_option('libdir') / 'hw',
     include_directories: inc_include,
 )
 
@@ -46,5 +35,17 @@ executable(
     ],
     link_whole: [drmhwc_hwc2_common],
     install_dir : get_option('bindir') /'hw',
+    include_directories: inc_include,
+)
+
+shared_library(
+    'hwcomposer.drm',
+    name_prefix : '',
+    cpp_args : common_cpp_flags + hwc2_cpp_flags,
+    dependencies : deps,
+    install : true,
+    link_whole: [drmhwc_common, drmhwc_hwc2_common],
+#    link_args: ['-Wl,--unresolved-symbols=ignore-all'],
+    install_dir : get_option('libdir') / 'hw',
     include_directories: inc_include,
 )
