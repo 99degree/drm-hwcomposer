@@ -4,8 +4,10 @@ project(
     version : '3',
     license : 'APACHE-2.0',
     meson_version : '>= 0.56',
-    default_options : ['buildtype=debugoptimized', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++17', 'cpp_rtti=false']
+    default_options : ['buildtype=debug', 'b_ndebug=if-release', 'c_std=c11', 'cpp_std=c++20', 'cpp_rtti=false']
 )
+
+subproject('libdrm')
 
 inc_include = [include_directories('.')]
 
@@ -28,23 +30,23 @@ srcs_hwc2_device = [
     'hwc2_device/HwcLayer.cpp',
 ]
 
-deps = [
-    dependency('cutils'),
-    dependency('drm'),
-    dependency('hardware'),
-    dependency('hidlbase'),
-    dependency('log'),
-    dependency('sync'),
-    dependency('ui'),
-    dependency('utils'),
-    dependency('aidlcommonsupport'),
-    dependency('android.hardware.graphics.composer@2.1-resources'),
-    dependency('android.hardware.graphics.composer@2.2-resources'),
-]
+deps = []
 
 common_cpp_flags = [
     '-DUSE_IMAPPER4_METADATA_API',
 ]
+
+# Try to find system libdrm first, fall back to subproject if missing
+libdrm_dep = dependency(
+  'libdrm',
+  version: '>=2.4.100',
+  required: true,
+  fallback: ['libdrm', 'libdrm_dep'],
+  static: true
+)
+
+# Start with any existing deps
+deps += [libdrm_dep]
 
 dep_libdisplay_info = dependency('display_info', required : false)
 if dep_libdisplay_info.found()
@@ -57,6 +59,7 @@ hwc2_cpp_flags = [
     '-DHWC2_USE_CPP11',
 ]
 
+subdir('android_stub')
 subdir('drm')
 subdir('bufferinfo')
 
@@ -66,6 +69,7 @@ drmhwc_common = static_library(
 # TODO remove hwc2 flags from common code (backends needs rework)
     cpp_args : common_cpp_flags + hwc2_cpp_flags,
     dependencies : deps,
+    include_directories: inc_include,
 )
 
 subdir('hwc2_device')

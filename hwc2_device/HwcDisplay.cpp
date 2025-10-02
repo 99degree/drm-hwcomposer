@@ -1066,6 +1066,26 @@ HWC2::Error HwcDisplay::SetHdrOutputMetadata(ui::Hdr type) {
   m->min_display_mastering_luminance = static_cast<uint64_t>(hdr_luminance[2] *
                                                              10000.F);
 
+// BT.2020 primaries
+static constexpr struct { float x, y; } kBT2020Primaries[3] = {
+    { 0.7080f, 0.2920f }, // R
+    { 0.1700f, 0.7970f }, // G
+    { 0.1310f, 0.0460f }  // B
+};
+
+// D65 white point
+static constexpr struct { float x, y; } kD65White = { 0.3127f, 0.3290f };
+
+// Fill in metadata
+for (int i = 0; i < 3; ++i) {
+    m->display_primaries[i].x = ToU16ColorValue(kBT2020Primaries[i].x);
+    m->display_primaries[i].y = ToU16ColorValue(kBT2020Primaries[i].y);
+}
+m->white_point.x = ToU16ColorValue(kD65White.x);
+m->white_point.y = ToU16ColorValue(kD65White.y);
+
+#if 0
+
   auto gamut = ColorGamut::BT2020();
   auto primaries = gamut.getPrimaries();
   m->display_primaries[0].x = ToU16ColorValue(primaries[0].x);
@@ -1078,7 +1098,7 @@ HWC2::Error HwcDisplay::SetHdrOutputMetadata(ui::Hdr type) {
   auto whitePoint = gamut.getWhitePoint();
   m->white_point.x = ToU16ColorValue(whitePoint.x);
   m->white_point.y = ToU16ColorValue(whitePoint.y);
-
+#endif
   return HWC2::Error::None;
 }
 

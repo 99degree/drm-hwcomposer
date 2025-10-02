@@ -30,7 +30,6 @@
 #include <aidl/android/hardware/graphics/composer3/Composition.h>
 #include <aidl/android/hardware/graphics/composer3/DisplayRequest.h>
 #include <aidl/android/hardware/graphics/composer3/IComposerClient.h>
-#include <aidl/android/hardware/graphics/composer3/Luts.h>
 #include <aidl/android/hardware/graphics/composer3/PowerMode.h>
 #include <aidl/android/hardware/graphics/composer3/PresentOrValidate.h>
 #include <aidl/android/hardware/graphics/composer3/RenderIntent.h>
@@ -170,7 +169,7 @@ bool IsSupportedCompositionType(
     // DisplayCommand and return.
     case Composition::DISPLAY_DECORATION:
     case Composition::SIDEBAND:
-#if __ANDROID_API__ >= 34
+#if __ANDROID_API__ > 34
     case Composition::REFRESH_RATE_INDICATOR:
 #endif
       return false;
@@ -240,7 +239,7 @@ std::optional<HWC2::Composition> AidlToCompositionType(
     // Unsupported composition types.
     case Composition::DISPLAY_DECORATION:
     case Composition::SIDEBAND:
-#if __ANDROID_API__ >= 34
+#if __ANDROID_API__ > 34
     case Composition::REFRESH_RATE_INDICATOR:
 #endif
       ALOGE("Unsupported composition type: %s",
@@ -470,6 +469,10 @@ void ComposerClient::Init() {
   hwc_ = std::make_unique<DrmHwcThree>();
 }
 
+void ComposerClient::init() {
+  Init();
+}
+
 ComposerClient::~ComposerClient() {
   DEBUG_FUNC();
   if (hwc_) {
@@ -578,7 +581,7 @@ void ComposerClient::DispatchLayerCommand(int64_t display_id,
     return;
   }
 
-#if __ANDROID_API__ >= 34
+#if __ANDROID_API__ > 34
   /* https://source.android.com/docs/core/graphics/reduce-consumption */
   if (command.bufferSlotsToClear) {
     auto hwc3_layer = GetHwc3Layer(*layer);
@@ -637,9 +640,11 @@ void ComposerClient::DispatchLayerCommand(int64_t display_id,
   if (command.sidebandStream) {
     cmd_result_writer_->AddError(hwc3::Error::kUnsupported);
   }
+#if __ANDROID_SDK__ > 34
   if (command.luts) {
     cmd_result_writer_->AddError(hwc3::Error::kUnsupported);
   }
+#endif
   // TODO: Blocking region handling missing.
   // TODO: Layer surface damage.
   // TODO: Layer visible region.
@@ -1448,10 +1453,12 @@ ndk::ScopedAStatus ComposerClient::getMaxLayerPictureProfiles(int64_t, int32_t*)
   return ToBinderStatus(hwc3::Error::kUnsupported);
 }
 
+#if __ANDROID_API__ >= 35
 ndk::ScopedAStatus ComposerClient::getLuts(int64_t, const std::vector<Buffer>&,
     std::vector<Luts>*) {
   return ToBinderStatus(hwc3::Error::kUnsupported);
 }
+#endif
 
 std::string ComposerClient::Dump() {
   uint32_t size = 0;
@@ -1460,6 +1467,10 @@ std::string ComposerClient::Dump() {
   std::string buffer(size, '\0');
   hwc_->Dump(&size, &buffer.front());
   return buffer;
+}
+
+std::string ComposerClient::dump() {
+  return Dump();
 }
 
 ::ndk::SpAIBinder ComposerClient::createBinder() {
