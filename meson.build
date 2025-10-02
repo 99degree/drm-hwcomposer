@@ -169,17 +169,25 @@ common_link_flags = [
 base_deps = []
 stub_lib = []
 stub_libs = []
+prefix = ''
 lib_names = [
  'cutils', 'hardware', 'log', 'base',
  'nativewindow', 'sync', 'binder_ndk', 'utils', 'fmq',
  'hidltransport', 'c++_shared', 'gralloctypes', 'hidlbase', 'ui', 'binder',
  'android.hardware.graphics.composer@2.1',
+ 'android.hardware.graphics.mapper@4.0',
 ]
 
 #  if with_libbacktrace
 #    lib_names += ['backtrace']
 #  endif
 foreach lib : lib_names
+  if lib.contains('@')
+    prefix = ''
+  else
+    prefix = 'lib'
+  endif
+
   stub_lib = shared_library(
     lib,
     files('android_stub/' + lib + '_stub.cpp'),
@@ -198,6 +206,7 @@ foreach lib : lib_names
       '-Wl,--allow-multiple-definition',
 #      '-Wl,--version-script=' + meson.current_source_dir() + '/export_all.map',
     ],
+    name_prefix : prefix,
 
     install : false,
   )
@@ -270,4 +279,4 @@ drmhwc_common = static_library(
 )
 
 subdir('hwc2_device')
-#subdir('hwc3')
+subdir('hwc3')
