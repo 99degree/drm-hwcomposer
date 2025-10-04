@@ -180,7 +180,9 @@ bool IsSupportedCompositionType(
     // DisplayCommand and return.
     case Composition::DISPLAY_DECORATION:
     case Composition::SIDEBAND:
+#if __ANDROID_API__ > 34
     case Composition::REFRESH_RATE_INDICATOR:
+#endif
       return false;
   }
 }
@@ -243,7 +245,9 @@ std::optional<CompositionType> AidlToCompositionType(
     // Unsupported composition types.
     case Composition::DISPLAY_DECORATION:
     case Composition::SIDEBAND:
+#if __ANDROID_API__ > 34
     case Composition::REFRESH_RATE_INDICATOR:
+#endif
       ALOGE("Unsupported composition type: %s",
             toString(composition->composition).c_str());
       return std::nullopt;
@@ -266,7 +270,7 @@ AidlOutputType OutputTypeToAidl(const HwcOutputType output_type) {
   }
 }
 #endif
-
+#if __ANDROID_API__ > 34
 DisplayConfiguration HwcDisplayConfigToAidlConfiguration(
     int32_t width, int32_t height, const HwcDisplayConfig& config) {
   DisplayConfiguration aidl_configuration =
@@ -292,7 +296,7 @@ DisplayConfiguration HwcDisplayConfigToAidlConfiguration(
   // TODO: Populate vrrConfig.
   return aidl_configuration;
 }
-
+#endif
 std::optional<IRect> AidlToIRect(const std::optional<common::Rect>& rect) {
   if (!rect) {
     return std::nullopt;
@@ -599,7 +603,7 @@ void ComposerClient::DispatchLayerCommand(int64_t display_handle,
     cmd_result_writer_->AddError(hwc3::Error::kBadDisplay);
     return;
   }
-
+#if __ANDROID_API__ > 34
   auto batch_command = command.layerLifecycleBatchCommandType;
   if (batch_command == LayerLifecycleBatchCommandType::CREATE) {
     if (!display->CreateLayer(command.layer)) {
@@ -615,20 +619,20 @@ void ComposerClient::DispatchLayerCommand(int64_t display_handle,
 
     return;
   }
-
+#endif
   auto* layer = display->get_layer(command.layer);
   if (layer == nullptr) {
     cmd_result_writer_->AddError(hwc3::Error::kBadLayer);
     return;
   }
-
+#if __ANDROID_API__ > 34
   if (command.luts) {
     ALOGI("setLayerLuts unsupported: display=%lld layer=%lld",
           (long long)display_handle, (long long)command.layer);
     cmd_result_writer_->AddError(hwc3::Error::kUnsupported);
     return;
   }
-
+#endif
   // If the requested composition type is not supported, the HWC should return
   // an error and not process any further commands.
   if (!IsSupportedCompositionType(command.composition)) {
@@ -642,7 +646,7 @@ void ComposerClient::DispatchLayerCommand(int64_t display_handle,
     cmd_result_writer_->AddError(hwc3::Error::kBadParameter);
     return;
   }
-
+#if __ANDROID_API__ > 34
   /* https://source.android.com/docs/core/graphics/reduce-consumption */
   if (command.bufferSlotsToClear) {
     auto hwc3_layer = GetHwc3Layer(*layer);
@@ -656,7 +660,7 @@ void ComposerClient::DispatchLayerCommand(int64_t display_handle,
       layer->SetLayerProperties(lp.value());
     }
   }
-
+#endif
   HwcLayer::LayerProperties properties;
   if (command.buffer) {
     auto hwc3_layer = GetHwc3Layer(*layer);
@@ -891,6 +895,9 @@ ndk::ScopedAStatus ComposerClient::getDisplayAttribute(
     int64_t display_handle, int32_t config_id, DisplayAttribute attribute,
     int32_t* value) {
   DEBUG_FUNC();
+#if __ANDROID_API__  < 35
+  return ToBinderStatus(hwc3::Error::kUnsupported);
+#else
   const std::unique_lock lock(hwc_->GetResMan().GetMainLock());
   HwcDisplay* display = GetDisplay(display_handle);
   if (display == nullptr) {
@@ -935,6 +942,7 @@ ndk::ScopedAStatus ComposerClient::getDisplayAttribute(
       return ToBinderStatus(hwc3::Error::kUnsupported);
   }
   return ndk::ScopedAStatus::ok();
+#endif
 }
 
 ndk::ScopedAStatus ComposerClient::getDisplayCapabilities(
@@ -1505,7 +1513,7 @@ ndk::ScopedAStatus ComposerClient::setIdleTimerEnabled(
   DEBUG_FUNC();
   return ToBinderStatus(hwc3::Error::kUnsupported);
 }
-
+#if __ANDROID_API__ > 34
 ndk::ScopedAStatus ComposerClient::getOverlaySupport(
     OverlayProperties* /*out_overlay_properties*/) {
   return ToBinderStatus(hwc3::Error::kUnsupported);
@@ -1527,6 +1535,7 @@ ndk::ScopedAStatus ComposerClient::setRefreshRateChangedCallbackDebugEnabled(
   return ToBinderStatus(hwc3::Error::kUnsupported);
 }
 
+#if __ANDROID_API__ >= 35
 ndk::ScopedAStatus ComposerClient::getDisplayConfigurations(
     int64_t display_handle, int32_t /*max_frame_interval_ns*/,
     std::vector<DisplayConfiguration>* configurations) {
@@ -1571,6 +1580,8 @@ ndk::ScopedAStatus ComposerClient::getLuts(int64_t /* display */,
   return ToBinderStatus(hwc3::Error::kUnsupported);
 }
 
+#endif
+#endif
 #endif
 
 std::string ComposerClient::Dump() {

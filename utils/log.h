@@ -16,24 +16,36 @@
 
 #pragma once
 
-#ifdef ANDROID
-
+#if defined(ANDROID) || defined(__ANDROID_MIN_SDK_VERSION__) && __ANDROID_MIN_SDK_VERSION__ > 30
 #include <log/log.h>
-
 #else
-
 #include <cinttypes>
 #include <cstdio>
 
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGE
 #define ALOGE(args...) printf("ERR: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGW
 #define ALOGW(args...) printf("WARN: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGI
 #define ALOGI(args...) printf("INFO: " args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGD
 #define ALOGD(args...) printf("DBG:" args)
+#endif
 // NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
+#ifndef ALOGV
 #define ALOGV(args...) printf("VERBOSE: " args)
-
+#endif
+#ifndef ALOGE_IF
+#define ALOGE_IF(arg, args...) do { if (arg) printf("ERR: " args); } while (0)
+#endif
+#ifndef ALOGW_IF
+#define ALOGW_IF(arg, args...) do { if (arg) printf("WARN: " args); } while (0)
+#endif
 #endif

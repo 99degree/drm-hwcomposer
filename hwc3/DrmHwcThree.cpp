@@ -22,8 +22,9 @@
 
 #include "Utils.h"
 #include "aidl/android/hardware/graphics/common/Dataspace.h"
+#if __ANDROID_API__ > 34
 #include "aidl/android/hardware/graphics/common/DisplayHotplugEvent.h"
-
+#endif
 namespace aidl::android::hardware::graphics::composer3::impl {
 
 auto DrmHwcThree::GetHwc3Display(::android::drm_hwcomposer::HwcDisplay& display)
@@ -78,6 +79,7 @@ void DrmHwcThree::SendVsyncEventToClient(
 void DrmHwcThree::SendHotplugEventToClient(
     ::android::drm_hwcomposer::DisplayHandle display_handle,
     DrmHwc::DisplayStatus display_status) {
+#if __ANDROID_API__ > 34
   common::DisplayHotplugEvent event = common::DisplayHotplugEvent::DISCONNECTED;
   switch (display_status) {
     case DrmHwc::kDisconnected:
@@ -95,6 +97,7 @@ void DrmHwcThree::SendHotplugEventToClient(
   }
   composer_callback_->onHotplugEvent(static_cast<int64_t>(display_handle),
                                      event);
+#endif
 }
 
 auto DrmHwcThree::GetMustValidateDisplay(
